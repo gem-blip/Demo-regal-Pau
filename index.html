@@ -3534,11 +3534,11 @@ const BZ_LV=[
   {k:"c",id:"c2",x:235,txt:"Paper brut: «La Lluna pesa el doble que el Sol.»",rel:["luna",["sol","sol"]]},
   {k:"w",id:"luna",x:310},
   {k:"w",id:"muerte",x:460},
-  {k:"hide",x:610},{k:"obs",x:690,w:36,h:26},
+  {k:"hide",x:610},
   {k:"bal",x:760},
   {k:"c",id:"c3",x:850,txt:"Gravat: «La Mort pesa tant com el Sol i la Lluna junts.»",rel:["muerte",["sol","luna"]]},
   {k:"w",id:"justicia",x:915},
-  {k:"obs",x:1220,w:36,h:26},
+  
   {k:"c",id:"c4",x:985,txt:"Paper arrugat: «La Cadena pesa el doble que la Mort. La Justícia, en canvi, només es revela a la balança.»",rel:["cadena",["muerte","muerte"]]},
   {k:"w",id:"cadena",x:1050},{k:"hide",x:1115},
   {k:"door",id:"sun",x:1357,direct:1}]}
@@ -3565,7 +3565,7 @@ function bzInner(h,st,c){
  h.innerHTML=head(c)+`<div class="is-hud"><span id="bzT"></span><span id="bzS"></span><span id="bzRm"></span></div><div class="is-hud"><span id="bzInv"></span><span id="bzTh"></span></div><div class="rd-msg" id="bzM" style="min-height:2.4em">${st.msg||""}</div>
  <canvas id="bzc" width="${BZ_VW}" height="${BZ_VH}" style="width:100%;image-rendering:pixelated;background:#000;border:2px solid #5a3a2a;touch-action:none"></canvas>
  <div id="bzN" class="box" style="margin:6px 0 0;min-height:3.2em;color:#e8d8b0">${st.say||""}</div>
- <div id="bzBb" style="display:none;text-align:center;margin-top:4px"><button onclick="GA.bzCheck()">COMPROVAR</button><button onclick="GA.bzReset()">REINICIAR</button><button onclick="GA.bzClose()">TANCAR</button></div>
+ <div id="bzBb" style="display:none;text-align:center;margin-top:4px"><button onclick="GA.bzCheck()">COMPROVAR</button><button onclick="GA.bzReset()">REINICIAR</button><button onclick="GA.bzHints()">PISTES</button><button onclick="GA.bzClose()">TANCAR</button><div id="bzHint" style="display:none;text-align:left;margin-top:6px" class="box"></div></div>
  <div id="bzPanel" style="display:none" class="box"></div>
 `;
  bzBind(st);bzHud(st);bzEnsure(st);bzView(st)}
@@ -3576,9 +3576,17 @@ setInterval(bzZoom,200);
 
 function bzRank(st){const s=st.sc;return s>=BZR[4]?"Verdugo":s>=BZR[3]?"Juez":s>=BZR[2]?"Superviviente":s>=BZR[1]?"Prisionero":"Condenado"}
 const BZR=[0,1800,3800,5800,7800];
-function bzView(st){const g=id=>document.getElementById(id);if(!g("bzc"))return;const m=st.mode;g("bzBb").style.display=m==="bal"?"block":"none";g("bzc").style.display=(m==="log"||st.pause)?"none":"block";g("bzPanel").style.display=(m==="log"||st.pause)?"block":"none";
+function bzView(st){const g=id=>document.getElementById(id);if(!g("bzc"))return;const m=st.mode;g("bzBb").style.display=m==="bal"?"block":"none";bzHintView(st);g("bzc").style.display=(m==="log"||st.pause)?"none":"block";g("bzPanel").style.display=(m==="log"||st.pause)?"block":"none";
  if(st.pause)g("bzPanel").innerHTML=`<b class="m">PAUSA</b><br><button onclick="GA.bzPause()">CONTINUAR</button><button onclick="GA.bzSnd()">SO: ${BZ_ON?"ACTIVAT":"SILENCI"}</button><br><span class="dim">Volum</span> <input type="range" min="0" max="100" value="${Math.round(BZ_VOL*100)}" oninput="GA.bzVol(this.value)"><br><button onclick="GA.bzGo()">REINICIAR NIVELL</button>`;
  else if(m==="log")bzLog(st)}
+function bzHintView(st){const e=document.getElementById("bzHint");if(!e)return;if(st.mode!=="bal"||!st.hint){e.style.display="none";return}
+ const L=st.L,cl=st.clues.map(id=>L.objs.find(o=>o.id===id&&o.k==="c")).filter(Boolean);
+ let h=`<b class="m">PISTES (${cl.length})</b>`;
+ h+=cl.map(c=>`<div style="font-size:.8em;margin:3px 0;color:#ccb">· ${c.txt}</div>`).join("")||'<div class="dim">Encara no has trobat cap pista.</div>';
+ const ds=Object.keys(L.doors).filter(k=>st.seenDoor[k]);
+ if(ds.length)h+=`<div class="dim" style="margin-top:4px">Portes:</div>`+ds.map(k=>`<div style="font-size:.8em;margin:3px 0;color:#ccb">· ${k==="sun"?"Porta del Sol":k==="moon"?"Porta de la Lluna":"Porta de la Mort"}: ${L.doors[k].txt}</div>`).join("");
+ e.innerHTML=h;e.style.display="block"}
+GA.bzHints=()=>{const st=GS[ch];if(!st||st.mode!=="bal")return;st.hint=!st.hint;bzHintView(st)};
 function bzLog(st){const L=st.L,p=document.getElementById("bzPanel");let h=`<b class="m">INVENTARI I PISTES</b> <button onclick="GA.bzLog()" style="padding:4px 8px">TANCAR</button><br><span class="dim">Peces:</span><br>`;
  h+=st.inv.map(id=>{const w=L.w[id],n=BZ_N[w.t];return `<span style="display:inline-block;border:1px solid ${n[1]};color:${n[1]};padding:2px 6px;margin:2px">${n[0]} · ${st.known[id]?w.v:"?"}${st.sus[id]?" ⚠ sona buit":""}</span>`}).join("")||'<span class="dim">cap pesa</span>';
  h+=`<br><span class="dim">Pistes (${st.clues.length}):</span><br>`;
@@ -3717,7 +3725,7 @@ GA.bzCheck=()=>{const st=GS[ch];if(!st||st.mode!=="bal")return;const L=st.L,A=st
  st.unl[hit]=1;bzPts(st,300,"u"+hit,"Combinació correcta");if(hit==="moon")bzPts(st,250,"secret","Ruta secreta desbloquejada");
  bzMsg(st,"Clic metàl·lic: s'ha desbloquejat la porta "+(hit==="sun"?"del Sol":hit==="moon"?"de la Lluna":"de la Mort")+".");bzT(440,.15,"triangle",.05);bzT(660,.15,"triangle",.05);bzT(880,.3,"triangle",.05)};
 GA.bzReset=()=>{const st=GS[ch];if(!st||st.mode!=="bal")return;st.pl={L:[],R:[]};bzT(200,.2,"square",.03)};
-GA.bzClose=()=>{const st=GS[ch];if(!st||st.mode!=="bal")return;st.mode="";st.dragA=null;bzView(st)};
+GA.bzClose=()=>{const st=GS[ch];if(!st||st.mode!=="bal")return;st.mode="";st.hint=false;st.dragA=null;bzView(st)};
 GA.bzLog=()=>{const st=GS[ch];if(!st||st.ph!=="play"||st.pause)return;st.mode=st.mode==="log"?"":"log";bzView(st)};
 GA.bzPause=()=>{const st=GS[ch];if(!st||st.ph!=="play")return;if(st.mode==="bal"){GA.bzClose();return}if(st.mode==="log"){GA.bzLog();return}st.pause=!st.pause;st.lt=performance.now();bzView(st)};
 GA.bzSnd=()=>{BZ_ON=!BZ_ON;const st=GS[ch];bzView(st)};

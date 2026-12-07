@@ -3503,7 +3503,7 @@ const BZ_LV=[
  reg:{main:[0,1400]},
  rooms:[[0,520,"cell","Cel·la"],[520,760,"hall","Passadís"],[760,1400,"main","Sala de la balança"]],
  w:{sol:{t:"sol",v:2},luna:{t:"luna",v:2}},
- doors:{sun:{L:["sol"],R:["luna"],txt:"«El Sol a l'esquerra. La Lluna a la dreta. Només així obriràs.»"}},
+ doors:{sun:{L:["sol"],R:["luna"],txt:"«El Sol i la Lluna, units a la balança. Només així obriràs.»"}},
  objs:[
   {k:"c",id:"c1",x:90,txt:"Gravat a la paret: «El Sol pesa dues unces. La Lluna pesa el mateix que el Sol.»",rev:["sol"],rel:["luna",["sol"]]},
   {k:"w",id:"sol",x:200},{k:"w",id:"luna",x:390},
@@ -3711,7 +3711,7 @@ GA.bzCheck=()=>{const st=GS[ch];if(!st||st.mode!=="bal")return;const L=st.L,A=st
  if(!A.length&&!B.length){bzMsg(st,"Els plats són buits.");return}
  const l=bzSum(st,A),r=bzSum(st,B),key=bzKey(A,B);bzT(230,.3,"sawtooth",.04);
  if(l!==r){bzMsg(st,(l>r?"El plat esquerre":"El plat dret")+" pesa més. Desequilibri.");if(!st.tried[key]){st.tried[key]=1;st.errs++;st.stat.err++;bzPts(st,-75,0,"Combinació incorrecta")}return}
- let hit=null;for(const id in L.doors){const d=L.doors[id];if(bzKey(d.L,d.R)===key)hit=id}
+ let hit=null;for(const id in L.doors){const d=L.doors[id];if(bzKey(d.L,d.R)===key||bzKey(d.R,d.L)===key)hit=id}
  if(!hit){bzMsg(st,"Equilibri, però els símbols no corresponen a cap porta.");if(!st.tried[key]){st.tried[key]=1;st.errs++;st.stat.err++;bzPts(st,-75,0,"Combinació incorrecta")}bzT(150,.3,"square",.04);return}
  if(st.unl[hit]){bzMsg(st,"Aquesta porta ja està desbloquejada.");return}
  st.unl[hit]=1;bzPts(st,300,"u"+hit,"Combinació correcta");if(hit==="moon")bzPts(st,250,"secret","Ruta secreta desbloquejada");

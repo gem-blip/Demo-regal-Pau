@@ -1270,7 +1270,6 @@ function settings(){
  $(`${bar("OPCIONS")}<div class="box"><b>So</b><br><span class="dim">Música ambiental i so de tecles als diàlegs. S'activen en tocar la pantalla.</span><br>
  <button onclick="toggleMusic()">MÚSICA: ${musicOn?"ON":"OFF"}</button><button onclick="toggleSfx()">TECLES I EFECTES: ${sfxOn?"ON":"OFF"}</button></div>
  
- <div class="box"><b>Provisional</b><br><span class="dim">Data (només per a proves).</span><br><select onchange="setDev(this.value);settings()"><option value="real"${d==="real"?" selected":""}>Data real</option>${Array.from({length:20},(_,i)=>`<option value="${i+1}"${d===i+1?" selected":""}>Dia ${i+1}</option>`).join("")}</select><br><br><span class="dim">Viatge lliure entre zones (només per a proves).</span><br><button onclick="toggleFT()">VIATGE LLIURE: ${DEBUG_TRAVEL?"ON":"OFF"}</button></div>
  <div class="box"><b>Diàlegs</b><br><span class="dim">Els diàlegs d'entrada a cada món tornaran a aparèixer la propera vegada que passis pels portals.</span><br><button onclick="S.w={};save();say2()">REINICIAR DIÀLEGS DE LA FANTASY</button><div id="rdmsg" class="dim"></div></div>
  <div class="box"><button onclick="ask('Vols esborrar tot el progrés?',()=>{S=def();save();go('menu')})">ESBORRAR PARTIDA</button></div>
  <button onclick="go('menu')">TORNAR</button>`);
